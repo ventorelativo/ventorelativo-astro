@@ -29,7 +29,7 @@ const OUT_DIR = 'geo';
 const OUT_FILE = join(OUT_DIR, 'map-features.geojson');
 
 /** The fields that travel; anything else in the YAML would be lost silently. */
-const KNOWN = new Set(['name', 'type', 'point', 'shape', 'guideUrl']);
+const KNOWN = new Set(['name', 'type', 'point', 'shape', 'guideUrl', 'ceilingFt']);
 
 function read() {
   return readdirSync(CONTENT)
@@ -85,9 +85,10 @@ function toFeatures({ id, data }) {
  * order and wrap to its own taste, and every file would churn on the first
  * export/import round trip even where nothing changed.
  */
-function toYaml({ name, type, point, shape, guideUrl }) {
+function toYaml({ name, type, point, shape, guideUrl, ceilingFt }) {
   const lines = [`name: ${JSON.stringify(name)}`, `type: ${type}`];
   if (guideUrl) lines.push(`guideUrl: ${JSON.stringify(guideUrl)}`);
+  if (ceilingFt) lines.push(`ceilingFt: ${ceilingFt}`);
   if (point) lines.push('point:', `  lat: ${point.lat}`, `  lon: ${point.lon}`);
   if (shape) {
     const pairs = shape.value.map(([lon, lat]) => `[${lon}, ${lat}]`).join(', ');

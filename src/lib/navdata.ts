@@ -31,6 +31,58 @@ export interface NavFeature {
   type: FeatureType;
   point?: { lat: number; lon: number };
   shape?: { discriminant: 'polygon' | 'line'; value: [number, number][] };
+  /** Obstacles only: top of the danger strip, in feet above ground. */
+  ceilingFt?: number;
+}
+
+/** Metres kept clear on each side of a cable, and beyond both its ends. */
+const CABLE_MARGIN = 50;
+
+/**
+ * A cable as a closed strip, because OpenAir draws areas and has no line.
+ *
+ * Flat-earth metres around the first point: over a few kilometres the error is
+ * centimetres. Corners are mitred, so the strip is never narrower than the
+ * margin where the cable bends.
+ */
+export function cableStrip(
+  line: [number, number][],
+  margin = CABLE_MARGIN,
+): [number, number][] {
+  const [lon0, lat0] = line[0];
+  const perLat = 111_195;
+  const perLon = perLat * Math.cos((lat0 * Math.PI) / 180);
+  const points = line.map(([lon, lat]) => [
+    (lon - lon0) * perLon,
+    (lat - lat0) * perLat,
+  ]);
+
+  const directions = points.slice(1).map(([x, y], i) => {
+    const [dx, dy] = [x - points[i][0], y - points[i][1]];
+    const length = Math.hypot(dx, dy);
+    return [dx / length, dy / length];
+  });
+
+  const left: [number, number][] = [];
+  const right: [number, number][] = [];
+  points.forEach(([x, y], i) => {
+    const before = directions[Math.max(i - 1, 0)];
+    const after = directions[Math.min(i, directions.length - 1)];
+    // Push the two ends outwards, along the cable.
+    const along = i === 0 ? -margin : i === points.length - 1 ? margin : 0;
+    const [cx, cy] = [x + after[0] * along, y + after[1] * along];
+    // The mitre: the bisecting normal, lengthened by the cosine of half the turn.
+    const [nx, ny] = [-(before[1] + after[1]), before[0] + after[0]];
+    const scale = (2 * margin) / (nx * nx + ny * ny);
+    const toDegrees = (px: number, py: number): [number, number] => [
+      lon0 + px / perLon,
+      lat0 + py / perLat,
+    ];
+    left.push(toDegrees(cx + nx * scale, cy + ny * scale));
+    right.push(toDegrees(cx - nx * scale, cy - ny * scale));
+  });
+
+  return [...left, ...right.reverse(), left[0]];
 }
 
 /**
@@ -121,8 +173,12 @@ export function buildCup(features: NavFeature[]): string {
 }
 
 /**
- * `ventorelativo-airspace.txt`: everything but obstacles, provided it has a
- * polygon. In practice that is the thirteen landing zones.
+ * `ventorelativo-airspace.txt`: the landing zones, and the cables as danger
+ * strips.
+ *
+ * Drupal left obstacles out; the club asked for them on 2026-12-30. Each one
+ * carries its own ceiling, because the landings' 100ft would tell a pilot that
+ * the air at the height of a cable across a valley is clear.
  *
  * `generated` is the only line that varies between builds, and the only line
  * a comparison with the live file should show unless a feature changed.
@@ -135,19 +191,26 @@ export function buildOpenAir(features: NavFeature[], generated: Date): string {
   ];
 
   for (const feature of features
-    .filter(
-      (feature) =>
-        feature.type !== 'obstacle' && feature.shape?.discriminant === 'polygon',
+    .filter((feature) =>
+      feature.type === 'obstacle'
+        ? feature.shape?.discriminant === 'line'
+        : feature.shape?.discriminant === 'polygon',
     )
     .sort(byName)) {
+    const isCable = feature.type === 'obstacle';
+    if (isCable && !feature.ceilingFt) {
+      throw new Error(`${feature.name}: an obstacle needs ceilingFt to be exported`);
+    }
     lines.push(
       `AC ${FEATURE_TYPES[feature.type].openAirClass}`,
-      `AN ${feature.name}`,
+      // Instruments are not browsers: the emoji in a hazard's name stays on the map.
+      `AN ${isCable ? feature.name.replace(/[^\x20-\x7e\u00c0-\u00ff]/g, '').trim() : feature.name}`,
       'AL SFC',
       // Surface to 100ft above ground: a landing zone, not controlled airspace.
-      'AH 100ft AGL',
+      `AH ${isCable ? feature.ceilingFt : 100}ft AGL`,
     );
-    for (const [lon, lat] of feature.shape!.value) {
+    const ring = isCable ? cableStrip(feature.shape!.value) : feature.shape!.value;
+    for (const [lon, lat] of ring) {
       lines.push(`DP ${toDms(lat, false)} ${toDms(lon, true)}`);
     }
     // Blank line after each block. The last one supplies the file's final

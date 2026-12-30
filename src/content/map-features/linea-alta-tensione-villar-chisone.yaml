@@ -1,5 +1,6 @@
 name: "Linea alta tensione Villar Perosa ⚡☠️"
 type: obstacle
+ceilingFt: 200
 shape:
   discriminant: line
   value: '[[7.222395, 44.94442], [7.234583, 44.929504], [7.237158, 44.928197]]'

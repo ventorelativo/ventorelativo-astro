@@ -476,8 +476,21 @@ const mapFeatures = defineCollection({
           z.object({ discriminant: z.literal('line'), value: coordinateList }),
         ])
         .optional(),
+      /**
+       * Obstacles only: top of the danger strip in the airspace file, in feet
+       * above ground. Err high. Too low tells a pilot the cable is clear.
+       */
+      ceilingFt: z.number().int().positive().optional(),
     })
     .superRefine((feature, ctx) => {
+      if (feature.type === 'obstacle' && !feature.ceilingFt) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['ceilingFt'],
+          message:
+            'An obstacle needs ceilingFt: how high the danger reaches above ground.',
+        });
+      }
       /*
         A polygon ring must close: first point identical to last. OpenAir
         readers differ on what they do with an open ring, and "differ" is not a

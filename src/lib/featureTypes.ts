@@ -38,9 +38,9 @@ interface FeatureTypeInfo {
    */
   cupStyle: number;
   /**
-   * OpenAir airspace class. Only landings are ever written: everything else is
-   * either filtered out or has no polygon, but the fallback is recorded so the
-   * behaviour is visible rather than implied.
+   * OpenAir airspace class. Landings (W) and obstacles (Q, danger) are written;
+   * the other two have no area, but the fallback is recorded so the behaviour
+   * is visible rather than implied.
    */
   openAirClass: string;
 }

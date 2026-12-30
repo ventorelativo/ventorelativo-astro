@@ -94,6 +94,16 @@ done
 Only the feature you changed, and the airspace file's `* Generated:` date, may
 differ.
 
+**Two cable heights are approximate and still to be verified** (2026-12-30). An
+obstacle's `ceilingFt` is the top of its danger strip in the airspace file:
+
+- the Volo del Dahu zip line, 700 ft: a listing says it flies 150 m up, and the
+  terrain between its ends gives about 143 m, plus a margin;
+- the Villar Perosa power line, 200 ft: an estimate for 132 kV lattice pylons,
+  with no measured height behind it.
+
+Correct them in `src/content/map-features/`, and when unsure err high.
+
 ## Lighthouse, for the things a screenshot cannot show
 
 `npm run shot` answers "does it fit and read". It says nothing about whether a
