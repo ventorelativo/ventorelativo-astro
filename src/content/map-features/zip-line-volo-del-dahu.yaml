@@ -1,0 +1,5 @@
+name: "Zip line Volo del Dahu"
+type: obstacle
+shape:
+  discriminant: line
+  value: '[[7.1795598, 44.9508659], [7.1723146, 44.9551835]]'
