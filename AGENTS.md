@@ -11,8 +11,8 @@ Humans: read [`docs/`](docs/) instead, same material, more explanation.
 The website of **Ventorelativo**, a paragliding club (_Parapendio Club_) between
 Pinerolo, Val Chisone and Val Pellice, Italy. **All visible content is in
 Italian.** It is a statically built [Astro](https://astro.build) site deployed to
-Netlify, replacing a Drupal 11 + Tome site that still lives, read-only, in
-`../ventorelativo-drupal`.
+Netlify. It replaced a Drupal 11 + Tome site, which is retired: nothing here reads
+or depends on it.
 
 Editors are club volunteers, not developers. Changes must survive being made by
 someone who does not read code.
@@ -34,8 +34,8 @@ Also built: the SEO layer (sitemap, robots, per-page generated social cards,
 schema.org, cookie-free analytics, `llms.txt`); **Keystatic in GitHub mode**,
 deployed with the site: editors work on a `modifiche-` branch and merge once,
 and each entry carries a preview link to that branch's Netlify deploy (see
-[`docs/deploying.md`](docs/deploying.md)); the **flight-data files**, byte-gated
-against the Drupal archive; the **map**: MapLibre behind a facade, with 3D
+[`docs/deploying.md`](docs/deploying.md)); the **flight-data files**, ported from
+the Drupal generator; the **map**: MapLibre behind a facade, with 3D
 terrain, the KK7 thermal layers, the Tracestrack topo base, per-site and
 overview; the **XContest links** per takeoff; the **language switcher**, a
 facade over GTranslate; `geo:export`/`geo:import` for round-tripping map
@@ -94,8 +94,6 @@ npm run build     # static build into dist/
 npm run preview   # serve the built output
 npm run check     # astro check: types and template diagnostics
 npm run verify    # check + lint + build + six gates. Run before claiming done.
-npm run navdata:check  # flight files vs the archived Drupal build (needs a build first)
-npm run urls:check     # every URL the old site served still resolves
 npm run sitemap:check  # every built page is in the sitemap, or excluded on purpose
 npm run privacy:check  # no page loads a third party before a visitor asks
 npm run headings:check # every h2 has an id, unique per page, so it can be linked to
@@ -139,14 +137,14 @@ something real.
    icon package. When proposing one, state its **gzipped** size, whether it can
    be loaded lazily, and what breaks without it: see Performance below.
 7. **Never edit `dist/` or `.astro/`.** Both are generated and git-ignored.
-8. **Never modify or delete `../ventorelativo-drupal`.** It is the read-only
-   reference for anything found missing later, and the byte-level source for the
-   Phase 4 flight-data files.
+8. **The Drupal site is retired; do not depend on it.** The gates that compared
+   the build against its archive were removed on 2026-12-30, by decision. Comments
+   that cite Drupal record where a rule came from, not something to check against.
 9. **Flight-computer data (`/api/navdata/*`) is safety-critical.** Pilots load it
-   into their instruments. `npm run verify` fails unless both files still match
-   the archived Drupal output, and that gate is the point: if it goes red, fix
-   the generator, do not update the reference. It is the evidence of what pilots
-   already have loaded. Do not improvise the format: it was ported from
+   into their instruments. **No gate checks them any more**, so after any change
+   to `src/lib/navdata.ts` or `src/content/map-features/`, build and diff both
+   files in `dist/api/navdata/` against the live ones on `ventorelativo.it`:
+   only what you meant to change may differ. Do not improvise the format: it was ported from
    `NavdataController.php`, and `src/lib/navdata.ts` records why each rule is
    what it is.
 10. **UI copy is Italian.** Code, comments and documentation are English. That

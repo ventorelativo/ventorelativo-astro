@@ -12,9 +12,9 @@
  *
  * **Import rewrites flight data.** `/api/navdata/*` is built from these
  * coordinates and pilots load it into their instruments (AGENTS.md rule 9), so
- * `npm run verify` diffs both files against the archived Drupal build. Run it
- * after importing; a diff there means the edit changed something real, which is
- * either the point of the edit or a mistake, and only you know which.
+ * diff both built files against the live ones after importing
+ * (docs/verifying-changes.md). A difference means the edit changed something
+ * real, which is either the point or a mistake, and only you know which.
  *
  * Round-trip fidelity is the design goal: exporting and importing without
  * touching the file in between must leave the YAML byte-identical. That is what
@@ -159,7 +159,7 @@ function importGeo() {
   console.log(
     changed === 0
       ? 'No changes, the file round-tripped exactly.'
-      : `${changed} file(s) changed. Run \`npm run verify\`: it diffs the flight-computer output against the archive.`,
+      : `${changed} file(s) changed. Run \`npm run verify\`: then diff the flight-computer files against the live ones (docs/verifying-changes.md).`,
   );
 }
 

@@ -42,8 +42,7 @@ reasons. Ask it to justify against [`AGENTS.md`](../AGENTS.md) before agreeing.
 ## Current state
 
 **The site is live.** Phases 1 to 5 are complete: the design system, all the
-content, every URL the old site had, the SEO layer, the flight-data files gated
-against the Drupal archive, the maps, a CMS the club edits from a browser at
+content, every URL the old site had, the SEO layer, the flight-data files, the maps, a CMS the club edits from a browser at
 `ventorelativo.it/keystatic`, and the cutover itself. `ventorelativo.it` has
 served this build since 2026-09-05, and the committee reviewed and approved it
 on 2026-09-08.

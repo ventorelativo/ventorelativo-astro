@@ -4,6 +4,9 @@ Phase 5, **done on 2026-09-05**: the day `ventorelativo.it` stopped serving the
 Drupal export and started serving this build. Kept as the record of what was
 done, in the order it was done, and of what each step was guarding against.
 
+**Since then:** the Drupal archive was retired on 2026-12-30, and the URL and
+flight-data gates that read it were removed. Mentions of them below are history.
+
 Almost none of it is code. What code could do has been done: `npm run verify`
 now fails if any URL the old site served stops resolving
 (`scripts/check-urls.mjs`), `robots.txt` opens itself the moment the hostname is
@@ -114,10 +117,8 @@ Then:
 - **Google Search Console.** Its own section below: it is the one step with
   more than a click in it.
 - **Archive the Drupal repository read-only: done 2026-09-08.**
-  `ventorelativo/ventorelativo-drupal` is archived, not deleted, and must stay
-  that way: it is the evidence the navdata and URL gates compare against, and
-  both fail without it. `../ventorelativo-drupal` is referenced by path from
-  `npm run verify`, and an archived repository still reads and clones.
+  `ventorelativo/ventorelativo-drupal` is archived, not deleted. Nothing in this
+  repository reads it any more.
 
 ## Search Console
 

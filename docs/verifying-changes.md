@@ -65,27 +65,34 @@ dark appearance every file named `…-light.png` held a dark screenshot, with
 nothing to say so. Both directions are now set explicitly. Distrust any light
 shot taken before 2026-09-03.
 
-## The three gates in `npm run verify`
+## The content gates in `npm run verify`
 
-Beyond types, lint and the build, `verify` runs five checks that exist because
+Beyond types, lint and the build, `verify` runs three checks that exist because
 each guards a promise the site makes and cannot keep by accident:
 
 | Gate                     | Fails when                                                        |
 | ------------------------ | ----------------------------------------------------------------- |
-| `npm run navdata:check`  | the flight-computer files stop matching the archived Drupal build |
-| `npm run urls:check`     | a URL the old site served stops resolving                         |
 | `npm run sitemap:check`  | a built page is missing from `/sitemap.xml`, or listed and absent |
 | `npm run privacy:check`  | a page starts loading something third-party unasked               |
 | `npm run headings:check` | an `h2` reaches `dist/` with no `id`, or two share one on a page  |
 
-All five read `dist/`, so they need a build first: `verify` does that for them.
-All five were proved by being broken on purpose: removing a built page, pointing
-a redirect at nothing, deleting a sitemap entry, dropping a Google Fonts link
-into a page.
+All three read `dist/`, so they need a build first: `verify` does that for them.
+They were proved by being broken on purpose: deleting a sitemap entry, dropping a
+Google Fonts link into a page.
 
-`urls:check` and `navdata:check` read `../ventorelativo-drupal`. That archive is
-the evidence, which is why the repository was archived read-only rather than
-deleted. An archived repository still clones, so both gates still run.
+Two more compared the build with the old Drupal site, its URLs and its
+flight-computer files. They were removed on 2026-12-30, when that archive was
+retired. **Flight data is therefore checked by hand**: after changing a map
+feature, build and compare with what is live.
+
+```
+for f in ventorelativo-waypoints.cup ventorelativo-airspace.txt; do
+  curl -s https://ventorelativo.it/api/navdata/$f | diff - dist/api/navdata/$f
+done
+```
+
+Only the feature you changed, and the airspace file's `* Generated:` date, may
+differ.
 
 ## Lighthouse, for the things a screenshot cannot show
 

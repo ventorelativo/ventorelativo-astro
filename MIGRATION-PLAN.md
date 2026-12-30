@@ -1331,10 +1331,9 @@ the club wants it as a reference for both people and AI agents. Amends §3, whic
 down to drop.
 
 **The Drupal repository is archived read-only** (2026-09-08),
-`ventorelativo/ventorelativo-drupal`. Not deleted, and it must not be: two gates
-in `npm run verify` read the working copy at `../ventorelativo-drupal` by path,
-and it stays the reference for anything found missing later. Archiving does not
-touch either, an archived repository still reads and clones.
+`ventorelativo/ventorelativo-drupal`. **Retired on 2026-12-30:** the two gates that read it,
+`navdata:check` and `urls:check`, were removed from `npm run verify`, and nothing
+in this repository depends on it any more. Mentions of them above are history.
 
 ### Phase 6: Membership & payments _(built 2026-09-08, on a branch, never run)_
 

@@ -3,8 +3,9 @@
  *
  * **This is safety-critical output** (AGENTS.md rule 9). Pilots load it into
  * their instruments, so it is not a place to improve on the original: the goal
- * is bytes identical to what Drupal served. `npm run navdata:check` diffs both
- * files against the archived build and is the gate on any change here.
+ * is bytes identical to what Drupal served. No gate checks that any more: after
+ * a change here, diff both built files against the live ones by hand
+ * (docs/verifying-changes.md).
  *
  * Every decision below was read off `NavdataController.php` and
  * `views.view.flight_data.yml` in the Drupal repo, not inferred from the output:
@@ -124,7 +125,7 @@ export function buildCup(features: NavFeature[]): string {
  * polygon. In practice that is the thirteen landing zones.
  *
  * `generated` is the only line that varies between builds, and the only line
- * the diff gate ignores.
+ * a comparison with the live file should show unless a feature changed.
  */
 export function buildOpenAir(features: NavFeature[], generated: Date): string {
   const lines = [

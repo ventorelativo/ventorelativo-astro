@@ -3,13 +3,13 @@
 Website of **Ventorelativo**, a paragliding club (_Parapendio Club_) between Pinerolo,
 Val Chisone and Val Pellice. Content is in Italian.
 
-Astro, statically built, deployed to Netlify. Replaces the Drupal 11 + Tome site in
-`../ventorelativo-drupal`.
+Astro, statically built, deployed to Netlify. Replaced a Drupal 11 + Tome site, now
+retired.
 
 > **It is live.** `ventorelativo.it` has served this build since 2026-09-05, and the club
 > committee has reviewed and approved it. Phases 1 to 5 are done: the design system, every
 > page and URL the old site had, the SEO layer, Keystatic in GitHub mode deployed with the
-> site, the maps, the flight-computer files gated byte for byte against the Drupal build,
+> site, the maps, the flight-computer files,
 > and the cutover itself ([`docs/cutover.md`](docs/cutover.md) is what was done).
 > **Phase 6, membership payments, is all that is left**, and none of it is code:
 > [`docs/payments.md`](docs/payments.md). [`MIGRATION-PLAN.md`](MIGRATION-PLAN.md) remains
@@ -38,24 +38,22 @@ npm install
 npm run dev      # http://localhost:4321, and /keystatic writes to your working copy
 ```
 
-| Script               | What it does                                                      |
-| -------------------- | ----------------------------------------------------------------- |
-| `npm run dev`        | Dev server with HMR, managed in the background                    |
-| `npm run build`      | Static build into `dist/`                                         |
-| `npm run preview`    | Serve the built output: the only numbers worth measuring          |
-| `npm run check`      | Astro + TypeScript diagnostics                                    |
-| `npm run verify`     | check, lint, build and seven gates. The gate before calling done. |
-| `npm run shot`       | Screenshot and measure a page in a real emulated viewport         |
-| `npm run weight`     | Transferred bytes by resource type: run it against the build      |
-| `npm run geo:export` | Map features out to GeoJSON, to edit in something visual          |
-| `npm run geo:import` | And back into the YAML the site builds from                       |
+| Script               | What it does                                                    |
+| -------------------- | --------------------------------------------------------------- |
+| `npm run dev`        | Dev server with HMR, managed in the background                  |
+| `npm run build`      | Static build into `dist/`                                       |
+| `npm run preview`    | Serve the built output: the only numbers worth measuring        |
+| `npm run check`      | Astro + TypeScript diagnostics                                  |
+| `npm run verify`     | check, lint, build and six gates. The gate before calling done. |
+| `npm run shot`       | Screenshot and measure a page in a real emulated viewport       |
+| `npm run weight`     | Transferred bytes by resource type: run it against the build    |
+| `npm run geo:export` | Map features out to GeoJSON, to edit in something visual        |
+| `npm run geo:import` | And back into the YAML the site builds from                     |
 
-The gates `verify` runs, each of which can be run alone: `navdata:check` (the
-flight-computer files still match the archive), `urls:check` (every URL the old site
-served still resolves), `sitemap:check`, `privacy:check` (nothing third-party loads
+The gates `verify` runs, each of which can be run alone: `sitemap:check`, `privacy:check` (nothing third-party loads
 before a visitor asks), `headings:check`, `authoring:check` (the writing kit still
 describes the real schemas), `posters:check` (every map still matches the map
-data behind it), and `lint`, which includes the em-dash rule.
+data behind it), `cones:check` (the glide cones match their takeoffs), and `lint`, which includes the em-dash rule.
 
 ## Layout
 
@@ -113,9 +111,9 @@ one document a volunteer pastes into a free ChatGPT or Gemini account to have an
 on the site written or corrected.
 
 **URLs are load-bearing.** `build.format: 'directory'` is what makes `/siti/montoso/`
-resolve the same way the Tome export did. Don't change it. `urls:check` fails the build
-if any of them stops resolving; the inventory is in `MIGRATION-PLAN.md` §3.
+resolve the same way the Tome export did. Don't change it. Nothing checks
+this automatically, so a renamed or deleted page needs a redirect; the inventory is in `MIGRATION-PLAN.md` §3.
 
-**The old site is the reference.** `../ventorelativo-drupal` stays around read-only.
-Its committed `html/` directory is the byte-level output the flight-computer files are
-still diffed against on every build.
+**The flight-computer files are safety-critical.** Pilots load `/api/navdata/*` into
+their instruments. After changing a map feature, diff both built files against the live
+ones: only what you meant to change may differ.
