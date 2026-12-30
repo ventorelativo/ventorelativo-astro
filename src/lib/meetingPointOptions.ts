@@ -6,9 +6,11 @@
  * landings and points of interest in src/content/map-features.
  */
 export const MEETING_POINT_OPTIONS = [
+  { label: 'Area piegatura vele Cantalupa', value: 'area-piegatura-vele-cantalupa' },
   { label: 'Atterraggio Bagnolo', value: 'atterraggio-bagnolo' },
   { label: 'Atterraggio Beba', value: 'atterraggio-beba' },
   { label: 'Atterraggio Blancio', value: 'atterraggio-blancio' },
+  { label: 'Atterraggio Cantalupa', value: 'atterraggio-cantalupa' },
   { label: 'Atterraggio Castel del Bosco', value: 'atterraggio-castel-del-bosco' },
   { label: 'Atterraggio Chambons', value: 'atterraggio-chambons' },
   { label: 'Atterraggio Inverso Pinasca', value: 'atterraggio-inverso-pinasca' },
@@ -23,6 +25,7 @@ export const MEETING_POINT_OPTIONS = [
     value: 'atterraggio-strada-provinciale-bobbio',
   },
   { label: 'Parcheggio Roletto', value: 'parcheggio-roletto' },
+  { label: 'Piazzale del Cro', value: 'piazzale-del-cro' },
   { label: 'Ritrovo: Parcheggio Eataly', value: 'ritrovo-parcheggio-eataly' },
   { label: 'Ritrovo: Ponte di Bibiana', value: 'ritrovo-ponte-di-bibiana' },
   { label: 'Ritrovo: Villa Glicini', value: 'ritrovo-villa-glicini' },
